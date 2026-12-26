@@ -17,24 +17,24 @@
     <link rel="icon" href="./icons/icon-192.svg">
     <link rel="apple-touch-icon" href="./icons/icon-192.svg">
     <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/base.css?v=13.4.4">
-    <link rel="stylesheet" href="css/layout.css?v=13.4.4">
-    <link rel="stylesheet" href="css/components.css?v=13.4.4">
-    <link rel="stylesheet" href="css/quests.css?v=13.4.4">
-    <link rel="stylesheet" href="css/quiz-image.css?v=13.4.4">
-    <link rel="stylesheet" href="css/special-quest.css?v=13.4.4">
-    <link rel="stylesheet" href="css/studyel.css?v=13.4.4">
-    <link rel="stylesheet" href="css/adventure-common.css?v=13.4.4">
-    <link rel="stylesheet" href="css/adventure-tutorial.css?v=13.4.4">
-    <link rel="stylesheet" href="css/paint.css?v=13.4.4">
-    <link rel="stylesheet" href="css/defense.css?v=13.4.4">
-    <link rel="stylesheet" href="css/tycoon.css?v=13.4.4">
-    <link rel="stylesheet" href="css/pocket.css?v=13.4.4">
-    <link rel="stylesheet" href="css/craft-survival.css?v=13.4.4">
-    <link rel="stylesheet" href="css/maze.css?v=13.4.4">
-    <link rel="stylesheet" href="css/karuta.css?v=13.4.4">
-    <link rel="stylesheet" href="css/themes.css?v=13.4.4">
-    <link rel="stylesheet" href="css/onboarding.css?v=13.4.4">
+    <link rel="stylesheet" href="css/base.css?v=13.4.5">
+    <link rel="stylesheet" href="css/layout.css?v=13.4.5">
+    <link rel="stylesheet" href="css/components.css?v=13.4.5">
+    <link rel="stylesheet" href="css/quests.css?v=13.4.5">
+    <link rel="stylesheet" href="css/quiz-image.css?v=13.4.5">
+    <link rel="stylesheet" href="css/special-quest.css?v=13.4.5">
+    <link rel="stylesheet" href="css/studyel.css?v=13.4.5">
+    <link rel="stylesheet" href="css/adventure-common.css?v=13.4.5">
+    <link rel="stylesheet" href="css/adventure-tutorial.css?v=13.4.5">
+    <link rel="stylesheet" href="css/paint.css?v=13.4.5">
+    <link rel="stylesheet" href="css/defense.css?v=13.4.5">
+    <link rel="stylesheet" href="css/tycoon.css?v=13.4.5">
+    <link rel="stylesheet" href="css/pocket.css?v=13.4.5">
+    <link rel="stylesheet" href="css/craft-survival.css?v=13.4.5">
+    <link rel="stylesheet" href="css/maze.css?v=13.4.5">
+    <link rel="stylesheet" href="css/karuta.css?v=13.4.5">
+    <link rel="stylesheet" href="css/themes.css?v=13.4.5">
+    <link rel="stylesheet" href="css/onboarding.css?v=13.4.5">
     <script>
         // 起動時のテーマ即時判定（フラッシュ防止・マルチテーマ対応）
         try {
@@ -53,7 +53,7 @@
             });
         } catch(e) {}
     </script>
-    <script src="js/lib/jsQR.min.js?v=13.4.4"></script>
+    <script src="js/lib/jsQR.min.js?v=13.4.5"></script>
     <script>
         window.addEventListener('error', function(e) {
             console.error('[Window Error]', e.message, e.filename, e.lineno);
@@ -82,7 +82,7 @@
         <div id="campaign-text" class="campaign-text"></div>
     </div>
     <div class="title-logo">STUDY QUEST</div>
-    <div class="version-text" onclick="openVersionHistory()">Ver 13.4.4</div>
+    <div class="version-text" onclick="openVersionHistory()">Ver 13.4.5</div>
     
     <div id="title-news-banner" class="title-news-banner hidden" onclick="openCategory('special')">
         <span id="title-news-badge" class="title-news-badge">NEW!</span>
@@ -1463,7 +1463,13 @@
     <div class="modal modal-w500">
         <h2 class="text-blue mt-0">📋 更新履歴</h2>
         <div class="version-list version-list-box">
-            <h4>Ver 13.4.4（最新：カルタクエスト 取り札「歴史的仮名遣い3列配列」＆五色和紙デザイン刷新）</h4>
+            <h4>Ver 13.4.5（最新：カルタクエスト 取り札濁点なし・歴史的仮名遣い精査・お手つき1句ロック・最大100首対応）</h4>
+            <ul>
+                <li>🎴 <b>取り札の濁点なし表記＆歴史的仮名遣い（ゐ・ゑ含む）の全面精査・修正</b>: 本物の百人一首の取り札準拠で、濁点のある音もすべて清音（濁点なし）で表記するよう刷新しました（例：<code>わかころもては つゆにぬれつつ</code>／<code>ころもほすてふ あまのかくやま</code>／<code>からくれなゐに みつくくるとは</code>）。あわせて全100首の歴史的仮名遣いを総点検し、<code>ゐ</code>・<code>ゑ</code>（No.5 <code>こゑ</code>・No.17 <code>からくれなゐ</code>・No.42/77 <code>すゑ</code>・No.76 <code>くもゐ</code>・No.99 <code>ゆゑ</code> 等全12首）の正確な表記維持と、No.64（<code>あぢろぎ</code>→<code>あじろぎ</code>／取り札 <code>あしろき</code>）・No.89（<code>よわり</code>→<code>よはり</code>）の誤記修正を行いました。</li>
+                <li>🚫 <b>お手つきペナルティの本格化（その句の間は取得不可）</b>: カルタクエストで誤った取り札をタップした場合、その句の終了まで札を取れなくなるよう修正しました（ボード表示＆「お手つき！この句は取れません」通知で分かりやすく表示）。</li>
+                <li>📜 <b>出題数を最大100首まで拡張（10 / 20 / 40 / 60 / 80 / 100首）</b>: 従来の最大20首に加え、40首・60首・80首・100首フルを選択可能にしました（40首以上は自動で「🏯 全100首ランダム」と連動し、重複なしで出題・報酬XP上限とページ報酬も首数に応じて拡張）。</li>
+            </ul>
+            <h4>Ver 13.4.4（カルタクエスト 取り札「歴史的仮名遣い3列配列」＆五色和紙デザイン刷新）</h4>
             <ul>
                 <li>🎴 <b>本物の五色百人一首スタイル「3列縦配列」取り札へ刷新</b>: 取り札の表示を従来の2列から、本物の五色百人一首と同じ<b>歴史的仮名遣いひらがな・右から3列の天揃え配列</b>（14文字＝5・5・4／15文字＝5・5・5／16文字＝5・5・6）へ刷新しました。1列あたりの文字数が減ったことで文字が大きく見やすくなり、5色それぞれの淡い和紙ぼかし背景＋色枠で視認性も向上しています。</li>
                 <li>📖 <b>図鑑の歌詳細に3列取り札プレビューを追加＆設定スッキリ化</b>: 五色百人一首図鑑の詳細画面にも実物そのままの3列取り札プレビューを表示し、読み上げを聴きながら取り札の形まで一緒に覚えられるようになりました。取り札の3列固定に伴い、設定画面の縦書き/横書きボタンを整理しています（仮名／漢字切替は読み札字幕に適用）。</li>
@@ -1934,7 +1940,7 @@
 <!-- 新規5アドベンチャーモード＆統一QRモーダル動的マウント領域 -->
 <div id="adventure-modes-root"></div>
 
-<script type="module" src="js/main.js?v=13.4.4"></script>
+<script type="module" src="js/main.js?v=13.4.5"></script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {

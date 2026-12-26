@@ -14,34 +14,35 @@ import {
     saveGame,
     getDefaultKarutaState,
     normalizeKarutaState
-} from './state.js?v=13.4.4';
-import { escapeHtml } from './core/dom-utils.js?v=13.4.4';
+} from './state.js?v=13.4.5';
+import { escapeHtml } from './core/dom-utils.js?v=13.4.5';
 
 import {
     playSE,
     stopBGM
-} from './utils.js?v=13.4.4';
+} from './utils.js?v=13.4.5';
 
 import {
     closeAllCategoryModals,
     returnToCurrentCategory,
     showConfirm
-} from './ui-manager.js?v=13.4.4';
+} from './ui-manager.js?v=13.4.5';
 
 import {
     recordAnswerResult,
     finalizeAdventurePlay
-} from './quiz-adapter.js?v=13.4.4';
+} from './quiz-adapter.js?v=13.4.5';
 
 import {
     openAdventureTutorial,
     maybeShowFirstTimeTutorial,
     maybeRunFirstTimeSpotlight
-} from './adventure-tutorial.js?v=13.4.4';
+} from './adventure-tutorial.js?v=13.4.5';
 
 import {
     KARUTA_KAMI_SHIMO_GAP_MS,
     KARUTA_BOARD_SIZE,
+    KARUTA_ROUND_OPTIONS,
     KARUTA_COLOR_META,
     KARUTA_CPU_LEVELS,
     KARUTA_SPEED_MS,
@@ -53,10 +54,11 @@ import {
     computeKarutaKimarijiMap,
     getPoemMasteryLevel,
     bumpPoemMastery,
+    stripTorifudaDakuten,
     splitTorifudaColumns
-} from './adventure/karuta-defs.js?v=13.4.4';
+} from './adventure/karuta-defs.js?v=13.4.5';
 
-import { createMazeRng } from './adventure/maze-defs.js?v=13.4.4';
+import { createMazeRng } from './adventure/maze-defs.js?v=13.4.5';
 
 let _initialized = false;
 let _domMounted = false;
@@ -84,6 +86,7 @@ const krState = {
     bestCombo: 0,
     misses: 0,
     lockUntil: 0,
+    roundLocked: false,
     reactionSamples: [],
     kimarijiReachedAt: 0,
     roundStartAt: 0,
@@ -236,6 +239,9 @@ function clearAllKarutaTimers() {
     krState.onVoiceCancelledDuringRound = null;
     krState.inGapPause = false;
     krState.shimoReadingDone = false;
+    krState.roundLocked = false;
+    document.getElementById('kr-otetsuki-toast')?.classList.add('hidden');
+    document.getElementById('kr-cards-grid')?.classList.remove('is-round-locked');
     stopKarutaSpeech();
 }
 
@@ -306,6 +312,10 @@ function ensureDomMounted() {
                         <select id="kr-rounds-select" class="adv-select">
                             <option value="10">10首勝負</option>
                             <option value="20">20首フル</option>
+                            <option value="40">40首 (全100首)</option>
+                            <option value="60">60首 (全100首)</option>
+                            <option value="80">80首 (全100首)</option>
+                            <option value="100">100首フル</option>
                         </select>
                     </div>
                 </div>
@@ -377,7 +387,7 @@ function ensureDomMounted() {
 
             <!-- 畳ボード（五色和紙の3列取り札：自分＝半透明オレンジ／CPU＝半透明ブルー） -->
             <section class="kr-tatami-board">
-                <div id="kr-otetsuki-toast" class="kr-otetsuki-toast hidden">💦 お手つき！</div>
+                <div id="kr-otetsuki-toast" class="kr-otetsuki-toast hidden">💦 お手つき！この句は取れません</div>
                 <div id="kr-cards-grid" class="kr-cards-grid"></div>
             </section>
         </main>
@@ -450,7 +460,7 @@ function ensureDomMounted() {
                 </div>
                 <div class="kr-pd-preview-wrap">
                     <div id="kr-pd-torifuda-preview" class="kr-fuda-card is-preview" aria-label="取り札プレビュー"></div>
-                    <div class="kr-pd-preview-caption">取り札（3列）</div>
+                    <div class="kr-pd-preview-caption">取り札（濁点なし）</div>
                 </div>
             </div>
             <div class="mz-result-grid">
@@ -501,6 +511,10 @@ function bindKarutaDomEvents() {
 
     document.getElementById('kr-set-select')?.addEventListener('change', (e) => {
         krState.setId = e.target.value;
+        const poolLen = getKarutaPoemsBySet(krState.setId).length;
+        if (krState.rounds > poolLen) {
+            krState.rounds = poolLen;
+        }
         playSE('count');
         renderKarutaSetup();
     });
@@ -508,7 +522,13 @@ function bindKarutaDomEvents() {
         krState.cpuLevel = e.target.value;
     });
     document.getElementById('kr-rounds-select')?.addEventListener('change', (e) => {
-        krState.rounds = Number(e.target.value) || 10;
+        const nextRounds = Number(e.target.value) || 10;
+        krState.rounds = KARUTA_ROUND_OPTIONS.includes(nextRounds) ? nextRounds : 10;
+        if (krState.rounds > getKarutaPoemsBySet(krState.setId).length) {
+            krState.setId = 'all';
+        }
+        playSE('count');
+        renderKarutaSetup();
     });
     document.getElementById('kr-speed-select')?.addEventListener('change', (e) => {
         getPrefs().speed = e.target.value;
@@ -664,7 +684,11 @@ async function startKarutaMatch() {
     runtimeState.bgmSuppressed = true;
     stopBGM();
 
-    const setId = krState.setId;
+    const requestedRounds = KARUTA_ROUND_OPTIONS.includes(Number(krState.rounds))
+        ? Number(krState.rounds)
+        : Math.max(10, Math.min(100, Number(krState.rounds) || 10));
+    const initialPool = getKarutaPoemsBySet(krState.setId);
+    const setId = requestedRounds > initialPool.length ? 'all' : krState.setId;
     const seed = Math.floor(Math.random() * 899999 + 100000);
     const rng = createMazeRng(seed);
 
@@ -674,7 +698,7 @@ async function startKarutaMatch() {
     krState.activePool = pool;
     krState.activeKimariji = setId === 'all' ? KARUTA_KIMARIJI_100 : computeKarutaKimarijiMap(pool);
 
-    const desiredRounds = Math.min(krState.rounds || 10, pool.length);
+    const desiredRounds = Math.min(requestedRounds, pool.length);
     krState.totalRounds = desiredRounds;
     krState.deckQueue = shuffleWithRng(pool, rng).slice(0, desiredRounds);
 
@@ -687,6 +711,7 @@ async function startKarutaMatch() {
     krState.bestCombo = 0;
     krState.misses = 0;
     krState.lockUntil = 0;
+    krState.roundLocked = false;
     krState.reactionSamples = [];
     krState.newMastered = 0;
     krState.xpEarned = 0;
@@ -770,6 +795,7 @@ function startNextKarutaRound() {
     krState.roundStartAt = performance.now();
     krState.kimarijiReachedAt = 0;
     krState.lockUntil = 0;
+    krState.roundLocked = false;
     krState.lastRevealedKami = '';
     krState.lastRevealedShimo = '';
     krState.inGapPause = false;
@@ -1078,10 +1104,13 @@ function startNextKarutaRound() {
             return;
         }
 
-        // みならい等(minAfterShimoMs > 0)では下の句を読み終えるまで残時間が下限を下回らないよう保護
-        const minFloorMs = (krState.mode === 'versus' && cpuCfg.minAfterShimoMs > 0 && !krState.shimoReadingDone)
+        // みならい等(minAfterShimoMs > 0)では下の句を読み終えるまで残時間が下限を下回らないよう保護（お手つきロック時は不要）
+        const minFloorMs = (krState.mode === 'versus' && cpuCfg.minAfterShimoMs > 0 && !krState.shimoReadingDone && !krState.roundLocked)
             ? cpuCfg.minAfterShimoMs
             : 0;
+        if (krState.roundLocked && krState.shimoReadingDone && krState.remainMs > 800) {
+            krState.remainMs = 800;
+        }
         krState.remainMs = Math.max(minFloorMs, krState.remainMs - dtMs);
         const pct = Math.max(0, (krState.remainMs / totalLimitMs) * 100);
         if (timerFill) {
@@ -1113,7 +1142,7 @@ function buildTorifudaColsHtml(poem) {
 function renderKarutaBoard() {
     const grid = document.getElementById('kr-cards-grid');
     if (!grid) return;
-    grid.className = 'kr-cards-grid';
+    grid.className = krState.roundLocked ? 'kr-cards-grid is-round-locked' : 'kr-cards-grid';
     grid.innerHTML = '';
 
     krState.boardCards.forEach((entry, idx) => {
@@ -1143,7 +1172,7 @@ function renderKarutaBoard() {
 }
 
 function handleCardTap(idx, btnEl) {
-    if (!krState.playing || !krState.currentPoem || krState.roundResolved) return;
+    if (!krState.playing || !krState.currentPoem || krState.roundResolved || krState.roundLocked) return;
     const now = performance.now();
     if (now < krState.lockUntil) return;
 
@@ -1207,19 +1236,26 @@ function handleCardTap(idx, btnEl) {
         krState.roundIndex++;
         krState.nextRoundTimer = setTimeout(startNextKarutaRound, 1200);
     } else {
-        // お手つき
+        // お手つき：この句の間は二度と取れない（次句またはタイムアウトまでロック）
         playSE('miss');
         krState.misses++;
-        if (krState.cpuLevel !== 'easy') krState.combo = 0;
-        krState.lockUntil = now + cpuCfg.missLockMs;
+        krState.combo = 0;
+        krState.roundLocked = true;
         btnEl?.classList.add('is-miss');
         setTimeout(() => btnEl?.classList.remove('is-miss'), 340);
+        document.getElementById('kr-cards-grid')?.classList.add('is-round-locked');
 
         const toast = document.getElementById('kr-otetsuki-toast');
         if (toast) {
+            toast.textContent = '💦 お手つき！この句は取れません';
             toast.classList.remove('hidden');
-            if (krState.toastTimer !== null) clearTimeout(krState.toastTimer);
-            krState.toastTimer = setTimeout(() => toast.classList.add('hidden'), cpuCfg.missLockMs);
+            if (krState.toastTimer !== null) {
+                clearTimeout(krState.toastTimer);
+                krState.toastTimer = null;
+            }
+        }
+        if (krState.shimoReadingDone && krState.remainMs > 800) {
+            krState.remainMs = 800;
         }
         updateKarutaHud();
     }
@@ -1294,9 +1330,12 @@ function finishKarutaMatch() {
         if (scoreEl) scoreEl.textContent = `あなた ${krState.playerScore}枚 VS CPU ${krState.cpuScore}枚`;
     } else {
         isWin = krState.playerScore >= Math.ceil(krState.totalRounds * 0.6);
-        const rank = (avgMs > 0 && avgMs <= 1800 && krState.misses <= 1)
+        const maxMissS = Math.max(1, Math.round(krState.totalRounds * 0.1));
+        const maxMissA = Math.max(2, Math.round(krState.totalRounds * 0.2));
+        const minScoreB = Math.ceil(krState.totalRounds * 0.5);
+        const rank = (avgMs > 0 && avgMs <= 1800 && krState.misses <= maxMissS)
             ? 'S'
-            : (avgMs > 0 && avgMs <= 2800 && krState.misses <= 2 ? 'A' : (krState.playerScore >= 5 ? 'B' : 'C'));
+            : (avgMs > 0 && avgMs <= 2800 && krState.misses <= maxMissA ? 'A' : (krState.playerScore >= minScoreB ? 'B' : 'C'));
         winBonus = rank === 'S' ? 800 : (rank === 'A' ? 500 : 300);
         playSE('win');
         if (titleEl) titleEl.textContent = `⏱️ タイムアタック ランク ${rank}！`;
@@ -1309,9 +1348,11 @@ function finishKarutaMatch() {
     st.bestStreak = Math.max(st.bestStreak || 0, krState.bestCombo);
 
     const firstBonus = krState.newMastered * 100;
-    const totalXp = Math.min(6500, krState.xpEarned + winBonus + firstBonus);
-    const redPages = isWin ? 1 : 0;
-    const bluePages = isWin ? 1 : 0;
+    const xpCap = Math.max(6500, krState.totalRounds * 325);
+    const totalXp = Math.min(xpCap, krState.xpEarned + winBonus + firstBonus);
+    const pageReward = isWin ? Math.max(1, Math.min(5, Math.ceil(krState.totalRounds / 20))) : 0;
+    const redPages = pageReward;
+    const bluePages = pageReward;
 
     krState.lastResultSummary = {
         setId: krState.setId,
@@ -1415,9 +1456,10 @@ function renderKarutaZukanList() {
     const filtered = KARUTA_POEMS.filter(p => {
         if (krState.zukanColor !== 'all' && p.color !== krState.zukanColor) return false;
         if (!q) return true;
+        const toriNoDakuten = stripTorifudaDakuten(p.shimoKana).replace(/\s+/g, '');
         return String(p.id) === q
             || p.kami.includes(q) || p.kamiKana.includes(q) || p.kamiSpeech.includes(q)
-            || p.shimo.includes(q) || p.shimoKana.includes(q) || p.poet.includes(q);
+            || p.shimo.includes(q) || p.shimoKana.includes(q) || toriNoDakuten.includes(q.replace(/\s+/g, '')) || p.poet.includes(q);
     });
 
     filtered.forEach(p => {

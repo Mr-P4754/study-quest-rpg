@@ -503,7 +503,7 @@
     align-items: stretch;
     justify-content: space-between;
     gap: 2px;
-    font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Yu Gothic", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Yu Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
     font-weight: 700;
     color: #111827;
     font-size: clamp(1rem, 4.1vw, 1.32rem);
@@ -682,6 +682,12 @@
 .kr-fuda-card.is-miss {
     animation: krShakeMiss 0.3s ease;
     box-shadow: 0 0 0 3px #ef4444 !important;
+}
+
+.kr-cards-grid.is-round-locked .kr-fuda-card:not(.is-taken-cpu):not(.is-taken-player) {
+    opacity: 0.72;
+    filter: saturate(0.75);
+    cursor: not-allowed;
 }
 
 /* 全100首図鑑モーダル */

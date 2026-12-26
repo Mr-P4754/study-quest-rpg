@@ -14,10 +14,10 @@ import {
     FARM_DEFAULT_SLOTS,
     FARM_MAX_SLOTS,
     saveGame
-} from '../state.js?v=13.4.4';
+} from '../state.js?v=13.4.5';
 
-import { playSE } from '../utils.js?v=13.4.4';
-import { cloudSync } from '../api.js?v=13.4.4';
+import { playSE } from '../utils.js?v=13.4.5';
+import { cloudSync } from '../api.js?v=13.4.5';
 
 import {
     showAlert,
@@ -26,28 +26,28 @@ import {
     returnToCurrentCategory,
     closeAllCategoryModals,
     selectTheme
-} from '../ui-manager.js?v=13.4.4';
+} from '../ui-manager.js?v=13.4.5';
 
 import {
     generateAvatarSvg,
     isAvatarPartUnlocked,
     AVATAR_PARTS_DEF,
     AVATAR_PARTS_CATALOG
-} from '../avatar-engine.js?v=13.4.4';
+} from '../avatar-engine.js?v=13.4.5';
 
 import {
     THEME_CATALOG,
     isThemeUnlocked,
     resolveShopOffer,
     buildThemePreviewHtml
-} from '../theme-catalog.js?v=13.4.4';
+} from '../theme-catalog.js?v=13.4.5';
 
 import {
     updateMissionProgress,
     checkTitles
-} from './missions-titles.js?v=13.4.4';
+} from './missions-titles.js?v=13.4.5';
 
-import { updateAllXpDisplays } from './held-items.js?v=13.4.4';
+import { updateAllXpDisplays } from './held-items.js?v=13.4.5';
 
 // 正規価格マスター定義 (REQ-ECO01)
 export const SLOT_PERMIT_COSTS = Object.freeze({

@@ -10,25 +10,25 @@ import {
     HELD_ITEM_PITY_MAX,
     HELD_ITEM_SELL_PRICES,
     saveGame
-} from '../state.js?v=13.4.4';
+} from '../state.js?v=13.4.5';
 
 import {
     playSE,
     renderSafeImg
-} from '../utils.js?v=13.4.4';
+} from '../utils.js?v=13.4.5';
 
-import { cloudSync } from '../api.js?v=13.4.4';
+import { cloudSync } from '../api.js?v=13.4.5';
 
 import {
     showAlert,
     showConfirm,
     updateTitleInfo
-} from '../ui-manager.js?v=13.4.4';
+} from '../ui-manager.js?v=13.4.5';
 
 import {
     updateMissionProgress,
     checkTitles
-} from './missions-titles.js?v=13.4.4';
+} from './missions-titles.js?v=13.4.5';
 
 let selectingCharaIdForHeldItem = null;
 let heldItemSelectSortMode = 'rarity_desc';

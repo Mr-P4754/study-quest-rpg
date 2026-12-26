@@ -2117,8 +2117,9 @@ describe('Ver 13.4.0: アドベンチャー新2モード（🗺️めいろク�
         assert.ok(byId(44).kamiKana.startsWith('あふことの'), '44番: あふことの');
         assert.ok(byId(49).kamiKana.includes('ゑじのたくひの'), '49番: ゑじのたくひの');
         assert.ok(byId(61).shimoKana.includes('けふここのへに にほひぬるかな'), '61番: けふここのへに にほひぬるかな');
-        assert.ok(byId(64).shimoKana.includes('せぜのあぢろぎ'), '64番: せぜのあぢろぎ');
+        assert.ok(byId(64).shimoKana.includes('せぜのあじろぎ'), '64番: せぜのあじろぎ');
         assert.ok(byId(76).shimoKana.includes('くもゐにまがふ'), '76番: くもゐにまがふ');
+        assert.ok(byId(89).shimoKana.includes('よはりもぞする'), '89番: よはりもぞする');
 
         // 3. 決まり字検証（100首: 1字7首・6字6首、五色内1字: 青11/桃9/黄10/緑9/橙4）
         const oneChar100 = [...karutaDefsMod.KARUTA_KIMARIJI_100.values()].filter(v => v.len === 1);
@@ -2634,27 +2635,34 @@ describe('Ver 13.4.1: めいろ＆カルタ UXスッキリ化・番人キャラ�
         }
     });
 
-    it('[REQ-1344-01] カルタ取り札が全100首で歴史的仮名遣い3列配列(5・5・4 / 5・5・5 / No.21は5・5・6)＆五色和紙描画＆図鑑3列プレビューになること', async () => {
-        // 1. splitTorifudaColumns の全100首完全検証
+    it('[REQ-1344-01] カルタ取り札が全100首で濁点なし歴史的仮名遣い3列配列(5・5・4 / 5・5・5 / No.21は5・5・6)＆五色和紙描画＆図鑑3列プレビューになること', async () => {
+        // 1. splitTorifudaColumns の全100首完全検証（本物準拠：濁点なし・歴史的仮名遣い保持）
+        assert.equal(typeof karutaDefsMod.stripTorifudaDakuten, 'function');
         assert.equal(typeof karutaDefsMod.splitTorifudaColumns, 'function');
         const expectedSamples = [
-            [2,  ['ころもほす', 'てふあまの', 'かぐやま']],
-            [3,  ['ながながし', 'よをひとり', 'かもねむ']],
-            [8,  ['よをうぢや', 'まとひとは', 'いふなり']],
-            [20, ['みをつくし', 'てもあはむ', 'とぞおもふ']],
-            [21, ['ありあけの', 'つきをまち', 'いでつるかな']],
-            [52, ['なほうらめ', 'しきあさぼ', 'らけかな']],
-            [86, ['かこちがほ', 'なるわがな', 'みだかな']]
+            [2,  ['ころもほす', 'てふあまの', 'かくやま']],
+            [3,  ['なかなかし', 'よをひとり', 'かもねむ']],
+            [5,  ['こゑきくと', 'きそあきは', 'かなしき']],
+            [8,  ['よをうちや', 'まとひとは', 'いふなり']],
+            [17, ['からくれな', 'ゐにみつく', 'くるとは']],
+            [20, ['みをつくし', 'てもあはむ', 'とそおもふ']],
+            [21, ['ありあけの', 'つきをまち', 'いてつるかな']],
+            [52, ['なほうらめ', 'しきあさほ', 'らけかな']],
+            [64, ['あらはれわ', 'たるせせの', 'あしろき']],
+            [76, ['くもゐにま', 'かふおきつ', 'しらなみ']],
+            [86, ['かこちかほ', 'なるわかな', 'みたかな']],
+            [89, ['しのふるこ', 'とのよはり', 'もそする']]
         ];
         for (const [id, expected] of expectedSamples) {
             const p = karutaDefsMod.KARUTA_POEMS.find(x => x.id === id);
-            assert.deepEqual(karutaDefsMod.splitTorifudaColumns(p.shimoKana), expected, `No.${id} が所定3列配列であること`);
+            assert.deepEqual(karutaDefsMod.splitTorifudaColumns(p.shimoKana), expected, `No.${id} が所定濁点なし3列配列であること`);
         }
         for (const p of karutaDefsMod.KARUTA_POEMS) {
-            const clean = p.shimoKana.replace(/\s+/g, '');
+            const clean = karutaDefsMod.stripTorifudaDakuten(p.shimoKana.replace(/\s+/g, ''));
             const cols = karutaDefsMod.splitTorifudaColumns(p.shimoKana);
             assert.equal(cols.length, 3, `No.${p.id} が3列配列であること`);
             assert.equal(cols.join(''), clean, `No.${p.id} で文字欠落がないこと`);
+            assert.equal(/[がぎぐげござじずぜぞだぢづでどばびぶべぼゔ\u3099]/.test(cols.join('')), false, `No.${p.id} の取り札に濁点文字が含まれないこと`);
             assert.equal(Array.from(cols[0]).length, 5, `No.${p.id} 右列が5文字であること`);
             assert.equal(Array.from(cols[1]).length, 5, `No.${p.id} 中列が5文字であること`);
             assert.ok(Array.from(cols[2]).length >= 4 && Array.from(cols[2]).length <= 6, `No.${p.id} 左列が4〜6文字であること`);
@@ -2718,6 +2726,144 @@ describe('Ver 13.4.1: めいろ＆カルタ UXスッキリ化・番人キャラ�
             globalThis.window.speechSynthesis = origSpeech;
             globalThis.SpeechSynthesisUtterance = origUtt;
         }
+    });
+
+    it('[REQ-1345-01] カルタでお手つきするとその句の間は取れなくなり、出題数40・60・80・最大100首すべて重複なしで遊べること', async () => {
+        // 1. 出題数オプションが 10 / 20 / 40 / 60 / 80 / 100 すべて定義＆UI実装されていること
+        assert.deepEqual(karutaDefsMod.KARUTA_ROUND_OPTIONS, [10, 20, 40, 60, 80, 100]);
+        const krSrc = fs.readFileSync(path.join(ROOT, 'js/karuta-engine.js'), 'utf-8');
+        for (const r of [10, 20, 40, 60, 80, 100]) {
+            assert.ok(krSrc.includes(`<option value="${r}">`), `出題数セレクトに ${r}首オプションがあること`);
+        }
+
+        const origSpeech = globalThis.window.speechSynthesis;
+        const origUtt = globalThis.SpeechSynthesisUtterance;
+        globalThis.SpeechSynthesisUtterance = class MockU { constructor(t) { this.text = t; } };
+        globalThis.window.speechSynthesis = { cancel() {}, speak() {} };
+
+        try {
+            makeEl('kr-setup-overlay').classList.add('hidden');
+            makeEl('kr-screen').classList.add('hidden');
+            makeEl('kr-zukan-overlay').classList.add('hidden');
+            const krGrid = makeEl('kr-cards-grid');
+            const otetsukiToast = makeEl('kr-otetsuki-toast');
+            otetsukiToast.classList.add('hidden');
+            makeEl('kr-timer-fill');
+            makeEl('kr-timer-sec');
+            makeEl('kr-yomi-kami');
+            makeEl('kr-yomi-shimo');
+            makeEl('kr-hdr-player');
+            makeEl('kr-hdr-cpu');
+            const hdrProg = makeEl('kr-hdr-prog');
+
+            stateMod.gameState.tutorialSeen = stateMod.normalizeTutorialSeenState({ karuta: { slides: true, tour: true } });
+            stateMod.gameState.karuta = stateMod.getDefaultKarutaState();
+            const krState = karutaEngineMod.KarutaEngine.getState();
+
+            // 2. 40 / 60 / 80 / 100首それぞれで全100首プールへ自動連動し、重複なしの指定首数デッキが生成されること
+            for (const rounds of [40, 60, 80, 100]) {
+                krState.mode = 'versus';
+                krState.setId = 'blue'; // 20首セットの状態からでも40〜100首指定で全100首へ自動連動
+                krState.rounds = rounds;
+                await karutaEngineMod.KarutaEngine.startMatch();
+                assert.equal(krState.setId, 'all', `${rounds}首時は全100首セットへ自動切替されること`);
+                assert.equal(krState.totalRounds, rounds, `totalRoundsが ${rounds} になること`);
+                assert.equal(krState.deckQueue.length, rounds, `deckQueueが ${rounds} 首であること`);
+                const uniqueIds = new Set(krState.deckQueue.map(p => p.id));
+                assert.equal(uniqueIds.size, rounds, `${rounds}首すべて重複なしで出題されること`);
+                assert.equal(hdrProg.textContent, `1 / ${rounds}`);
+                karutaEngineMod.KarutaEngine.exitPlay(false);
+            }
+
+            // 3. お手つきするとその句の間は取れなくなる（roundLocked=true、正解タップ無効、ミス多重加算なし、次句で解除）
+            krState.mode = 'versus';
+            krState.cpuLevel = 'easy';
+            krState.setId = 'blue';
+            krState.rounds = 10;
+            krGrid.children = [];
+            await karutaEngineMod.KarutaEngine.startMatch();
+
+            const wrongIdx = krState.boardCards.findIndex(c => c.poem.id !== krState.currentPoem.id);
+            const rightIdx = krState.boardCards.findIndex(c => c.poem.id === krState.currentPoem.id);
+            assert.ok(wrongIdx >= 0 && rightIdx >= 0);
+
+            // 誤札をタップ → お手つき成立＆その句ロック
+            karutaEngineMod.KarutaEngine.handleCardTap(wrongIdx, krGrid.children[wrongIdx]);
+            assert.equal(krState.roundLocked, true, 'お手つきでroundLocked=trueになること');
+            assert.equal(krState.misses, 1);
+            assert.equal(krState.playerScore, 0);
+            assert.equal(otetsukiToast.classList.contains('hidden'), false, 'お手つき表示が出たままになること');
+            assert.equal(krGrid.classList.contains('is-round-locked'), true, 'ボードにロック中クラスが付くこと');
+
+            // 同じ句の途中で正解札をタップしても絶対に取れないこと（かつミスも重複加算されない）
+            karutaEngineMod.KarutaEngine.handleCardTap(rightIdx, krGrid.children[rightIdx]);
+            assert.equal(krState.playerScore, 0, 'お手つき後はその句の正解札をタップしても取れないこと');
+            assert.equal(krState.roundResolved, false, 'お手つき後のタップで取得完了にならないこと');
+            assert.equal(krState.misses, 1, 'ロック中の追加タップでミス数が重複加算されないこと');
+
+            // ラウンドタイムアウトでCPUが取り、お手つきロック・トーストがクリアされること
+            karutaEngineMod.KarutaEngine.handleRoundTimeout();
+            assert.equal(krState.cpuScore, 1);
+            assert.equal(krState.roundLocked, false, '句の終了時にroundLockedが解除されること');
+            assert.equal(otetsukiToast.classList.contains('hidden'), true, '句の終了時にお手つき表示が消えること');
+        } finally {
+            karutaEngineMod.KarutaEngine.exitPlay(false);
+            globalThis.window.speechSynthesis = origSpeech;
+            globalThis.SpeechSynthesisUtterance = origUtt;
+        }
+    });
+
+    it('[REQ-1345-02] カルタ取り札が全100首で濁点なし表記となり、歴史的仮名遣いのゐ・ゑ全12首およびNo.64・No.89が正確に描画されること', () => {
+        const poems = karutaDefsMod.KARUTA_POEMS;
+        const byId = (id) => poems.find(p => p.id === id);
+
+        // 1. 全100首の取り札HTML描画結果から濁点文字・結合濁点が完全に除去されていること
+        for (const p of poems) {
+            const html = karutaEngineMod.KarutaEngine.buildTorifudaColsHtml(p);
+            const chars = [...html.matchAll(/<span class="kr-fuda-char">([^<]+)<\/span>/g)].map(m => m[1]).join('');
+            assert.equal(/[がぎぐげござじずぜぞだぢづでどばびぶべぼゔ\u3099]/.test(chars), false, `No.${p.id} 取り札HTMLに濁点が残っていないこと (${chars})`);
+            assert.ok(/^[ぁ-ん]+$/.test(chars) && chars.length >= 14, `No.${p.id} 取り札HTMLがひらがなのみで構成されること (${chars})`);
+        }
+
+        // 2. 下の句（取り札）に「ゐ」「ゑ」が含まれる全6首が、濁点なし取り札でも「ゐ」「ゑ」を保持して描画されること
+        const lowerWiWe = [
+            [5,  'ゑ', 'こゑきくときそあきはかなしき'],
+            [17, 'ゐ', 'からくれなゐにみつくくるとは'],
+            [42, 'ゑ', 'すゑのまつやまなみこさしとは'],
+            [76, 'ゐ', 'くもゐにまかふおきつしらなみ'],
+            [77, 'ゑ', 'われてもすゑにあはむとそおもふ'],
+            [99, 'ゑ', 'よをおもふゆゑにものおもふみは']
+        ];
+        for (const [id, expectedChar, expectedFull] of lowerWiWe) {
+            const html = karutaEngineMod.KarutaEngine.buildTorifudaColsHtml(byId(id));
+            const chars = [...html.matchAll(/<span class="kr-fuda-char">([^<]+)<\/span>/g)].map(m => m[1]).join('');
+            assert.ok(chars.includes(expectedChar), `No.${id} 取り札に歴史的仮名遣い「${expectedChar}」が含まれること (${chars})`);
+            assert.equal(chars, expectedFull, `No.${id} 取り札が本物準拠の濁点なし表記と完全一致すること`);
+        }
+
+        // 3. 上の句（読み札）に「ゐ」「ゑ」が含まれる全6首が歴史的仮名遣いを正確に保持していること
+        const upperWiWe = [
+            [14, 'ゑ', 'たれゆゑに'],
+            [49, 'ゑ', 'ゑじのたくひの'],
+            [54, 'ゑ', 'ゆくすゑまでは'],
+            [58, 'ゐ', 'ゐなのささはら'],
+            [78, 'ゑ', 'なくこゑに'],
+            [88, 'ゑ', 'ひとよゆゑ']
+        ];
+        for (const [id, expectedChar, snippet] of upperWiWe) {
+            const p = byId(id);
+            assert.ok(p.kamiKana.includes(expectedChar) && p.kamiKana.includes(snippet), `No.${id} 上の句(仮名)に「${snippet}」が含まれること`);
+        }
+        // 読み札漢字表記でも定番のゐ・ゑ表記を反映（No.54・No.58・No.76）
+        assert.ok(byId(54).kami.includes('ゆくすゑ'), 'No.54 読み札(漢字)に「ゆくすゑ」が含まれること');
+        assert.ok(byId(58).kami.includes('ゐなの笹原'), 'No.58 読み札(漢字)に「ゐなの笹原」が含まれること');
+        assert.ok(byId(76).shimo.includes('雲ゐにまがふ'), 'No.76 読み札(漢字)に「雲ゐにまがふ」が含まれること');
+
+        // 4. 歴史的仮名遣い修正（No.64 あじろぎ→あしろき / No.89 よはりもぞする→よはりもそする）＆読み札・音声の濁点保持確認
+        assert.equal(karutaDefsMod.splitTorifudaColumns(byId(64).shimoKana).join(''), 'あらはれわたるせせのあしろき');
+        assert.equal(karutaDefsMod.splitTorifudaColumns(byId(89).shimoKana).join(''), 'しのふることのよはりもそする');
+        assert.ok(byId(1).shimoKana.includes('わがころもでは'), '読み札字幕(shimoKana)には濁点が保持されること');
+        assert.ok(byId(2).shimoSpeech.includes('あまのかぐやま'), '音声読み上げ(shimoSpeech)には濁点が保持されること');
     });
 });
 

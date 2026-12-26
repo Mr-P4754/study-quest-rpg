@@ -11,7 +11,7 @@ import {
     rogueData,
     rawData,
     playData
-} from './state.js?v=13.4.4';
+} from './state.js?v=13.4.5';
 
 export const getRarityIndex = (r) => RARITY_ORDER.indexOf(r);
 

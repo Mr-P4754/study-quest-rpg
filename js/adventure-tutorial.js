@@ -5,9 +5,9 @@
 // Layer 2: 実画面スポットライト・コーチツアー（各モード4ステップ）
 // ==========================================
 
-import { gameState, saveGame, normalizeTutorialSeenState } from './state.js?v=13.4.4';
-import { playSE } from './utils.js?v=13.4.4';
-import { GuideModule } from './ui-manager.js?v=13.4.4';
+import { gameState, saveGame, normalizeTutorialSeenState } from './state.js?v=13.4.5';
+import { playSE } from './utils.js?v=13.4.5';
+import { GuideModule } from './ui-manager.js?v=13.4.5';
 
 // ==========================================
 // モード別 チュートリアルコンテンツ定義（小学3年生にわかる漢字＋やさしい表現）
@@ -717,7 +717,7 @@ const TUTORIAL_MODES = {
                 `,
                 points: [
                     '学校でも使われる <span class="adv-tut-em-gold">五色百人一首（20首ずつ）</span> と 全100首ランダムで遊べるよ！',
-                    '取り札は本物とおなじ <span class="adv-tut-em">歴史的仮名遣い・3列たて配列</span>！読み札の仮名／漢字は設定から変えられるよ！'
+                    '取り札は本物とおなじ <span class="adv-tut-em">濁点なし・歴史的仮名遣い（ゐ・ゑ含む）3列たて配列</span>！読み札の仮名／漢字は設定から変えられるよ！'
                 ]
             },
             {
@@ -744,7 +744,7 @@ const TUTORIAL_MODES = {
                 `,
                 points: [
                     '1首とるごとに <span class="adv-tut-em-ok">スタディエル（文系）・ファーム・タイクーンBC・XP</span> も全部育つよ！',
-                    'ちがう札をおすと「お手つき」で少し待たされるから、あわてず狙おう！'
+                    'ちがう札をおすと「お手つき」になり <span class="adv-tut-em">その句の間は取れなくなる</span> から、あわてず狙おう！'
                 ]
             },
             {
